@@ -6,7 +6,7 @@ Intel released [TSNC](https://github.com/intel/tsnc) (MIT) in December 2026 — 
 
 Every number below was measured locally on a single consumer GPU.
 
-![Convergence curves](tsnc-convergence.svg)
+![Convergence curves](tsnc-curves-v2.svg)
 
 ---
 
