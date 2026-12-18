@@ -1382,3 +1382,215 @@ These supersede the Part 11 list.
 10. **PSNR measures the gap between configurations, not sufficiency.** It is blind to uniform
     hue shifts and inflated on dark images. At 33.11 dB this codec is visually transparent on
     photoscanned rock — a fact no decibel in this document conveys. Judge by eye.
+
+---
+
+## Part 16 — Latent learning rate: lower is worse, and why
+
+Hypothesis: with no LR schedule, Adam orbits the minimum at an amplitude set by the learning
+rate, so dropping the latent LR from the editor's 0.1 to the paper's 0.01 should settle into a
+tighter minimum. Low has ~45× the step budget it needs, so slower convergence is affordable.
+
+**Result: the opposite.**
+
+| Low preset, 90,000 iterations | Latent LR | PSNR | RMS error |
+|---|---|---|---|
+| Stock | 0.1 | **30.76 dB** | 7.39 |
+| Test | 0.01 | **30.22 dB** | 7.86 |
+
+**−0.54 dB**, well beyond the 0.03–0.16 dB run-to-run noise floor. Checkpoints at 45,000 (30.19)
+and 90,000 (30.22) differ by +0.03 — inside noise — so the low-LR run *is* converged. It is not
+undertrained; it converged to a worse place.
+
+### Why the hypothesis failed
+
+The reasoning was continuous-optimisation intuition applied to a **quantised** problem.
+
+TSNC latents are BC1. Training runs through a differentiable BC1 replica — quantisation-aware
+training — so a latent value only changes the stored result when it crosses a quantisation
+boundary. With a small learning rate, many updates are **too small to cross a bin edge**: the
+gradient pushes, the quantised value never flips, and the optimiser stalls inside the
+quantisation lattice.
+
+A larger learning rate keeps parameters moving across bins, letting the search explore different
+quantised configurations. **The "orbit" is not a defect — it is load-bearing.** What looked like
+sloppy optimisation (the −0.02 and −0.04 dB drifts in Parts 14–15) is the mechanism that lets a
+quantised representation keep searching.
+
+This also explains why Intel ships 0.1 rather than the paper's 0.01.
+
+### Consequence
+
+**Leave both learning rates at their defaults** — latent 0.1, MLP 0.01. They are not free
+quality; the latent value in particular is tuned to the BC1 lattice, and lowering it costs
+roughly half a decibel.
+
+Combined with Parts 14 and 15, every hyperparameter outside `downscaleFactors` and
+`iterationCount` has now been tested and none improves on the defaults. **The latent factors are
+the only lever that matters**, with iterations as the convergence cost.
+
+---
+
+## Part 17 — The over-training shape: peak, small drop, plateau
+
+A 150,000-iteration High run with checkpoints every 50,000, plus a second independent
+100,000 run, settle what happens past convergence.
+
+### All High measurements
+
+| Iterations | PSNR | Note |
+|---|---|---|
+| 10,000 | 32.76 dB | still rising |
+| **50,000** | **33.15 dB** | **peak** |
+| 84,500 | 33.13 dB | |
+| 100,000 | 33.11 / **33.12** dB | two independent runs |
+| 150,000 | **33.12 dB** | identical to 100,000 |
+
+### Reproducibility, measured directly
+
+Two complete, independent 100,000-step runs returned **33.11 and 33.12 dB** — a **0.01 dB**
+difference. This supersedes the 0.03–0.16 dB figure quoted earlier in this document, which came
+from short 256² runs. **At convergence TSNC reproduces to about ±0.01 dB.** Unconverged runs
+vary; converged ones settle into the same basin.
+
+That tight floor is what makes the rest of this section readable at all.
+
+### The shape
+
+Earlier sections inferred a *continuing* monotonic decline past the peak, from seven descending
+measurements. **That was an over-reading.** The 150,000 result is identical to 100,000, so the
+drift stops. The true shape is:
+
+1. **Rise** to a peak — ~50,000 for High, at or before 35,000 for Low.
+2. **A small one-time drop** off the peak: 33.15 → 33.12, about 0.03 dB (3× the noise floor).
+3. **Plateau.** 100,000 and 150,000 agree exactly.
+
+Low fits the same shape once the step sizes are read properly — 30.83 → 30.80 → 30.77 → 30.76
+has gaps of 0.03, 0.03, 0.01: *decelerating* toward a floor near 30.76, not falling without end.
+
+### Corrected conclusion
+
+**Over-training costs a fixed ~0.03–0.07 dB and then stops costing more.** It is not progressive
+degradation. The practical advice is unchanged — stop at the peak, since past it you pay cook
+time for a small loss — but the earlier framing overstated the harm.
+
+### Peaks, and the gaps still unmeasured
+
+| Preset | Last known rise | Peak at or before | Plateau | Unmeasured |
+|---|---|---|---|---|
+| Low | 29.64 @ 1,000 | 35,000 | ~30.76 | **1k – 35k** |
+| High | 32.76 @ 10,000 | 50,000 | ~33.12 | **10k – 50k** |
+
+Neither peak has been located. Both lie inside a wide unsampled interval, and probes at 5,000
+and 15,000 (Low) or 20,000 and 30,000 (High) would cost a few minutes each.
+
+---
+
+## Part 18 — The High curve, fully mapped
+
+A 40,000-iteration run with checkpoints every 10,000 filled the unmeasured 10k–50k gap.
+Combined with earlier runs, the whole convergence curve is now sampled.
+
+| Iterations | PSNR | Cook (CLI) | |
+|---|---|---|---|
+| 100 | 25.63 dB | — | |
+| 1,000 | 30.82 dB | ~20 s | |
+| 5,000 | 32.29 dB | ~2 min | |
+| 10,000 | 32.76 / 32.73 dB | ~4 min | two runs |
+| 20,000 | 33.07 dB | ~8 min | |
+| **30,000** | **33.16 dB** | **~11.5 min** | **peak** |
+| **40,000** | **33.16 dB** | ~15 min | **peak** |
+| 50,000 | 33.15 dB | ~19 min | |
+| 84,500 | 33.13 dB | ~32 min | |
+| 100,000 | 33.11 / 33.12 dB | ~38 min | two runs |
+| 150,000 | 33.12 dB | ~58 min | |
+
+### The shape
+
+1. **Rise, finishing between 20,000 and 30,000.** The 20k→30k step is +0.09 — 3× the
+   reproducibility in that regime, so the gap is real.
+2. **Peak at 30,000–40,000: 33.16 dB.** Both read identically.
+3. **A 0.04 dB decline to a 33.12 floor**, reached by 100,000 and unchanged at 150,000.
+
+**The peak is five times cheaper than the longest run and 0.04 dB better.** 150,000 iterations
+cost 58 minutes to land *below* a result available in 11.5.
+
+### Reproducibility is regime-dependent
+
+Earlier sections quoted a single figure. Two independent runs at each of two step counts show it
+is not constant:
+
+| Step count | Run A | Run B | Spread |
+|---|---|---|---|
+| 10,000 (mid-climb) | 32.76 | 32.73 | **0.03** |
+| 100,000 (plateau) | 33.11 | 33.12 | **0.01** |
+
+Mid-climb the trajectory still matters and runs diverge; on the plateau both settle into the same
+basin. **Use ±0.03 when comparing unconverged runs and ±0.01 on the plateau.**
+
+### Corrected recommendation
+
+| Configuration | PSNR | VRAM | vs BC | Cook/set |
+|---|---|---|---|---|
+| Low @ ~35,000 | 30.83 dB | **10.63 MiB** | **3.76×** | ~6.5 min |
+| **High @ 30,000** | **33.16 dB** | 20.00 MiB | 2.00× | **~11.5 min** |
+
+This supersedes the earlier "High @ 10,000" recommendation, which gave 32.76 dB — **0.40 dB
+below the peak** for only 7 minutes less work.
+
+**Low's peak is still unlocated.** Known points are 29.64 at 1,000 and 30.83 at 35,000, with
+nothing between. The earlier claim that Low "converged by roughly 2,000 iterations" was an
+inference, never a measurement, and High's curve — which was still climbing hard at 20,000 —
+makes it unlikely. **The ~25 s per texture set cook estimate that follows from it is probably
+far too low** and should not be quoted until the 1k–35k range is sampled.
+
+---
+
+## Part 19 — Custom factors `1 2 2 2`: measured, and not worth shipping
+
+High's MLP (depth 32, SiLU) with a cheaper latent pyramid: factors `1 2 2 2` —
+L0 4096², L1/L2/L3 2048². **14.00 MiB, 2.86× vs BC.** 40,000 iterations, cadence 10,000.
+
+| Iterations | PSNR | Step |
+|---|---|---|
+| 10,000 | 31.61 dB | — |
+| 20,000 | 31.87 dB | +0.26 |
+| **30,000** | **31.91 dB** | +0.04 |
+| 40,000 | 31.91 dB | 0 |
+
+**Peak 31.91 dB at 30,000** — the same step count where High peaks, so the peak location is not
+sensitive to latent size in this range.
+
+### The three measured configurations
+
+| Configuration | VRAM | vs BC | Peak PSNR | Peak at |
+|---|---|---|---|---|
+| Low `1 2 4 8` | **10.63 MiB** | **3.76×** | 30.83 dB | ≤ 35,000 |
+| Custom `1 2 2 2` | 14.00 MiB | 2.86× | 31.91 dB | 30,000 |
+| High `1 1 2 2` | 20.00 MiB | 2.00× | **33.16 dB** | 30,000 |
+
+### Verdict: skip it
+
+The marginal rate favours it — 0.32 dB per extra MiB over Low, against High's 0.25 — but that
+metric is measured above an arbitrary baseline and does not survive contact with a real decision.
+
+The decision is binary. **The codec's runtime cost is fixed regardless of preset**: a per-pixel
+MLP in every shader that samples the texture, an SM 6.2 floor, 81 shader variants and an offline
+cook. You pay that tax identically at 2.00×, 2.86× or 3.76×. So the only sensible choice is the
+largest saving that still looks acceptable.
+
+- If Low's 30.83 dB is acceptable → use Low, and keep the extra 3.37 MiB.
+- If it is not → 1.08 dB will not rescue it; go to High.
+
+A middle rung is worse than Low at saving and worse than High at quality, and no budget is
+specifically 14 MiB. Its only plausible use is per-material tuning on hero assets.
+
+### What it did establish
+
+`1 2 2 2` landed 0.06 dB above a pure texel-count interpolation from Low. That is consistent
+with High's depth-32 SiLU network being worth something on its own, but does **not** prove it —
+the configuration changes latents and MLP together relative to Low.
+
+**`1 2 4 8` with depth 32 and SiLU remains the decisive untested case:** Low's exact latents,
+High's network, still **10.63 MiB and 3.76×** for +2.2 KiB (0.02%). It is the only remaining
+configuration that could improve the recommendation rather than just add a data point.

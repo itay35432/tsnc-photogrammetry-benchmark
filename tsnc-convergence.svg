@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <rect width="1000" height="540" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="1000" height="580" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1000" height="580" fill="#ffffff"/>
 
-  <text x="40" y="40" font-size="20" font-weight="600" fill="#191919">Intel TSNC — convergence on real photoscanned 4K content</text>
-  <text x="40" y="61" font-size="13" fill="#666666">aerial_rocks_02 (CC0, Poly Haven) · 3 maps / 9 channels · diffuse PSNR vs source · RTX 5080 · no mip chain</text>
+  <text x="40" y="38" font-size="20" font-weight="600" fill="#191919">Intel TSNC — convergence on real photoscanned 4K content</text>
+  <text x="40" y="59" font-size="13" fill="#666666">aerial_rocks_02 (CC0, Poly Haven) · 3 maps / 9 channels · diffuse PSNR vs source · RTX 5080 · no mip chain</text>
 
   <!-- grid -->
   <g stroke="#e8e8e8" stroke-width="1">
@@ -14,14 +14,13 @@
     <line x1="90" y1="379.1" x2="700" y2="379.1"/>
   </g>
   <g stroke="#ededed" stroke-width="1">
-    <line x1="293.3" y1="70" x2="293.3" y2="410"/>
-    <line x1="496.7" y1="70" x2="496.7" y2="410"/>
-    <line x1="700" y1="70" x2="700" y2="410"/>
+    <line x1="274.8" y1="70" x2="274.8" y2="410"/>
+    <line x1="459.6" y1="70" x2="459.6" y2="410"/>
+    <line x1="644.4" y1="70" x2="644.4" y2="410"/>
   </g>
   <line x1="90" y1="410" x2="700" y2="410" stroke="#cccccc" stroke-width="1"/>
   <line x1="90" y1="70" x2="90" y2="410" stroke="#cccccc" stroke-width="1"/>
 
-  <!-- y ticks -->
   <g font-size="12" fill="#666666" text-anchor="end">
     <text x="80" y="74">34</text>
     <text x="80" y="135.8">32</text>
@@ -30,63 +29,73 @@
     <text x="80" y="321.3">26</text>
     <text x="80" y="383.1">24</text>
   </g>
-  <text x="40" y="240" font-size="13" fill="#666666" text-anchor="middle" transform="rotate(-90 40 240)">Diffuse PSNR (dB)</text>
+  <text x="38" y="240" font-size="13" fill="#666666" text-anchor="middle" transform="rotate(-90 38 240)">Diffuse PSNR (dB)</text>
 
-  <!-- x ticks -->
   <g font-size="12" fill="#666666" text-anchor="middle">
     <text x="90" y="430">100</text>
-    <text x="293.3" y="430">1,000</text>
-    <text x="496.7" y="430">10,000</text>
-    <text x="700" y="430">100,000</text>
+    <text x="274.8" y="430">1,000</text>
+    <text x="459.6" y="430">10,000</text>
+    <text x="644.4" y="430">100,000</text>
   </g>
   <text x="395" y="458" font-size="13" fill="#666666" text-anchor="middle">Training iterations (log scale)</text>
 
-  <!-- ceiling annotation -->
-  <line x1="293.3" y1="168.5" x2="638.8" y2="168.5" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <text x="340" y="186" font-size="12" font-style="italic" fill="#555555">Low's ceiling = High after 1,000 steps</text>
+  <!-- BC7 off-scale reference -->
 
-  <!-- Low series (orange) -->
+  <!-- peak marker -->
+  <line x1="547.7" y1="88" x2="547.7" y2="410" stroke="#999999" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="541" y="404" font-size="12" font-style="italic" fill="#555555" text-anchor="end">High and custom peak at 30,000</text>
+
+  <!-- Low (orange) -->
   <polyline fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
-            points="90,400.7 293.3,204.8 638.8,168.9"/>
+            points="90,400.7 274.8,204.8 560.1,168.2 588.8,168.9 615.8,169.8 635.9,170.2"/>
   <g fill="#f47230" stroke="#ffffff" stroke-width="2">
-    <circle cx="90" cy="400.7" r="4.5"/>
-    <circle cx="293.3" cy="204.8" r="4.5"/>
-    <circle cx="638.8" cy="168.9" r="4.5"/>
+    <circle cx="90" cy="400.7" r="4.5"/><circle cx="274.8" cy="204.8" r="4.5"/>
+    <circle cx="560.1" cy="168.2" r="4.5"/><circle cx="588.8" cy="168.9" r="4.5"/>
+    <circle cx="615.8" cy="169.8" r="4.5"/><circle cx="635.9" cy="170.2" r="4.5"/>
   </g>
 
-  <!-- High series (blue) -->
+  <!-- 1 2 2 2 (aqua) -->
+  <polyline fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+            points="459.6,144.2 515.2,136.2 547.7,134.9 570.8,134.9"/>
+  <g fill="#00b894" stroke="#ffffff" stroke-width="2">
+    <circle cx="459.6" cy="144.2" r="4.5"/><circle cx="515.2" cy="136.2" r="4.5"/>
+    <circle cx="547.7" cy="134.9" r="4.5"/><circle cx="570.8" cy="134.9" r="4.5"/>
+  </g>
+
+  <!-- High (blue) -->
   <polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
-            points="90,328.7 293.3,168.3 435.4,122.9 496.7,108.3 685.1,96.9 700,97.5"/>
+            points="90,328.7 274.8,168.3 404,122.9 459.6,108.3 515.2,98.8 547.7,96 570.8,96 588.8,96.3 644.4,97.2 676.9,97.2"/>
   <g fill="#257de0" stroke="#ffffff" stroke-width="2">
-    <circle cx="90" cy="328.7" r="4.5"/>
-    <circle cx="293.3" cy="168.3" r="4.5"/>
-    <circle cx="435.4" cy="122.9" r="4.5"/>
-    <circle cx="496.7" cy="108.3" r="4.5"/>
-    <circle cx="685.1" cy="96.9" r="4.5"/>
-    <circle cx="700" cy="97.5" r="4.5"/>
+    <circle cx="90" cy="328.7" r="4.5"/><circle cx="274.8" cy="168.3" r="4.5"/>
+    <circle cx="404" cy="122.9" r="4.5"/><circle cx="459.6" cy="108.3" r="4.5"/>
+    <circle cx="515.2" cy="98.8" r="4.5"/><circle cx="547.7" cy="96" r="4.5"/>
+    <circle cx="570.8" cy="96" r="4.5"/><circle cx="588.8" cy="96.3" r="4.5"/>
+    <circle cx="644.4" cy="97.2" r="4.5"/><circle cx="676.9" cy="97.2" r="4.5"/>
   </g>
 
-  <!-- direct labels -->
-  <text x="712" y="183" font-size="14" font-weight="600" fill="#191919">Low preset</text>
-  <text x="712" y="201" font-size="12" fill="#666666">10.63 MiB · 3.76× vs BC</text>
-  <text x="712" y="217" font-size="12" fill="#666666">ceiling ~30.8 dB</text>
+  <!-- labels -->
+  <text x="712" y="92" font-size="14" font-weight="600" fill="#191919">High · 1 1 2 2</text>
+  <text x="712" y="110" font-size="12" fill="#666666">20.00 MiB · 2.00× vs BC</text>
+  <text x="712" y="126" font-size="12" fill="#666666">peak 33.16 dB</text>
 
-  <text x="712" y="94" font-size="14" font-weight="600" fill="#191919">High preset</text>
-  <text x="712" y="112" font-size="12" fill="#666666">20.00 MiB · 2.00× vs BC</text>
-  <text x="712" y="128" font-size="12" fill="#666666">ceiling ~33.1 dB</text>
+  <text x="712" y="169" font-size="14" font-weight="600" fill="#191919">Low · 1 2 4 8</text>
+  <text x="712" y="187" font-size="12" fill="#666666">10.63 MiB · 3.76× vs BC</text>
+  <text x="712" y="203" font-size="12" fill="#666666">peak 30.83 dB</text>
 
-  <!-- value callouts -->
+  <text x="578" y="131" font-size="13" font-weight="600" fill="#191919">custom · 1 2 2 2</text>
+  <text x="578" y="147" font-size="12" fill="#666666">14.00 MiB · 2.86× · 31.91 dB</text>
+
+  <!-- selective value callouts -->
   <g font-size="11" fill="#666666">
-    <text x="293.3" y="228" text-anchor="middle">29.64</text>
-    <text x="293.3" y="156" text-anchor="middle">30.82</text>
-    <text x="435.4" y="112" text-anchor="middle">32.29</text>
-    <text x="496.7" y="97" text-anchor="middle">32.76</text>
-    <text x="645" y="158" text-anchor="middle">30.80</text>
-    <text x="690" y="86" text-anchor="middle">33.11</text>
+    <text x="547.7" y="88" text-anchor="middle">33.16</text>
+    <text x="459.6" y="101" text-anchor="middle">32.76</text>
+    <text x="565" y="188" text-anchor="middle">30.83</text>
+    <text x="274.8" y="222" text-anchor="middle">29.64</text>
   </g>
 
-  <!-- footer -->
-  <line x1="40" y1="486" x2="960" y2="486" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="40" y="506" font-size="12" fill="#666666">Baseline: BC7 + BC5 + BC1 = 40.00 MiB. Both presets converge early — Low by ~2,000 steps, High by ~10,000 (99% of ceiling).</text>
-  <text x="40" y="524" font-size="12" fill="#666666">High's final 15,500 steps scored −0.02 dB: there is no learning-rate schedule, so past convergence Adam orbits the minimum.</text>
+  <line x1="40" y1="492" x2="960" y2="492" stroke="#e8e8e8" stroke-width="1"/>
+  <text x="40" y="512" font-size="12" fill="#666666">Baseline: BC7 + BC5 + BC1 = 40.00 MiB — which scores 44.24 dB itself on this image, far above every curve here. </text>
+  <text x="40" y="530" font-size="12" fill="#666666">Peaks sit at 30,000 iterations, then decline ~0.04 dB to a flat floor by 100,000. There is no learning-rate schedule.</text>
+  <text x="40" y="548" font-size="12" fill="#666666">A 150,000-iteration run scored 33.12 dB — below the 33.16 available in a fifth of the time.</text>
+  <text x="40" y="566" font-size="12" fill="#666666">Reproducibility: ±0.03 dB mid-climb, ±0.01 dB on the plateau, from repeat runs at 10,000 and 100,000 iterations.</text>
 </svg>
